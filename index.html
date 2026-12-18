@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b1220">
+  <title>AstCam — FOREVYE ID dönüşü</title>
+  <style>
+    :root{color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#0b1220;color:#eef3ff}
+    *{box-sizing:border-box}body{min-height:100vh;margin:0;display:grid;place-items:center;padding:24px}
+    main{width:min(100%,460px);padding:34px 28px;border:1px solid #27344b;border-radius:22px;background:linear-gradient(145deg,#141f32,#0f1726);box-shadow:0 24px 80px #0008;text-align:center}
+    .mark{width:64px;height:64px;margin:0 auto 18px;border:1px solid #596d91;border-radius:20px;display:grid;place-items:center;color:#dbe8ff;font-size:22px;font-weight:700;letter-spacing:.08em}
+    h1{font-size:22px;margin:0 0 10px}p{font-size:14px;line-height:1.65;color:#aebbd1;margin:0 0 22px}
+    a{display:inline-flex;min-height:48px;align-items:center;justify-content:center;padding:0 22px;border-radius:13px;background:#dce8ff;color:#132039;text-decoration:none;font-weight:700}
+    small{display:block;margin-top:18px;color:#71829e;line-height:1.5}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark">AC</div>
+    <h1>AstCam'e dönülüyor</h1>
+    <p id="message">FOREVYE ID doğrulaması tamamlandı. AstCam uygulamasını açabilirsin.</p>
+    <a id="open" href="#">AstCam'i aç</a>
+    <small>Bu sayfa yalnızca tek kullanımlık giriş kodunu ve doğrulama durumunu AstCam'e aktarır. Parolan bu sayfaya gönderilmez.</small>
+  </main>
+  <script>
+    (() => {
+      const code = new URLSearchParams(location.search).get('code') || '';
+      const state = new URLSearchParams(location.search).get('state') || '';
+      const message = document.getElementById('message');
+      const button = document.getElementById('open');
+      const valid = /^[A-Za-z0-9_-]{30,64}$/.test(code) && /^[A-Za-z0-9._~-]{8,200}$/.test(state);
+      if (!valid) {
+        message.textContent = 'Giriş dönüşü geçersiz veya süresi dolmuş. AstCam uygulamasından yeniden giriş yap.';
+        button.hidden = true;
+        return;
+      }
+      const target = 'astcam://auth?code=' + encodeURIComponent(code) + '&state=' + encodeURIComponent(state);
+      button.href = target;
+      // Mobil tarayıcılar özel bağlantıyı otomatik açmayı engelleyebilir; düğme yedektir.
+      window.location.replace(target);
+    })();
+  </script>
+</body>
+</html>
