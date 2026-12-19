@@ -13,6 +13,8 @@
     .mark{width:64px;height:64px;margin:0 auto 18px;border:1px solid #596d91;border-radius:20px;display:grid;place-items:center;color:#dbe8ff;font-size:22px;font-weight:700;letter-spacing:.08em}
     h1{font-size:22px;margin:0 0 10px}p{font-size:14px;line-height:1.65;color:#aebbd1;margin:0 0 22px}
     a{display:inline-flex;min-height:48px;align-items:center;justify-content:center;padding:0 22px;border-radius:13px;background:#dce8ff;color:#132039;text-decoration:none;font-weight:700}
+    a.alt{margin-top:12px;min-height:40px;background:transparent;border:1px solid #596d91;color:#dce8ff;font-weight:600;font-size:13px}
+    a.alt[hidden]{display:none}
     small{display:block;margin-top:18px;color:#71829e;line-height:1.5}
   </style>
 </head>
@@ -22,6 +24,8 @@
     <h1>AstCam'e dönülüyor</h1>
     <p id="message">FOREVYE ID doğrulaması tamamlandı. AstCam uygulamasını açabilirsin.</p>
     <a id="open" href="#">AstCam'i aç</a>
+    <br>
+    <a id="alt" class="alt" href="#" hidden>Açılmadıysa buna dokun</a>
     <small>Bu sayfa yalnızca tek kullanımlık giriş kodunu ve doğrulama durumunu AstCam'e aktarır. Parolan bu sayfaya gönderilmez.</small>
   </main>
   <script>
@@ -36,9 +40,21 @@
         button.hidden = true;
         return;
       }
-      const target = 'astcam://auth?code=' + encodeURIComponent(code) + '&state=' + encodeURIComponent(state);
+      const query = 'code=' + encodeURIComponent(code) + '&state=' + encodeURIComponent(state);
+      // Ana yol: düz özel şema (canlı sürümdeki ile aynı).
+      const target = 'astcam://auth?' + query;
+      // İkinci yol: paketi açıkça belirten intent URI (Chrome tabanlı tarayıcılar için).
+      const intentTarget = 'intent://auth?' + query + '#Intent;scheme=astcam;package=com.astcam.app;end';
+      const alt = document.getElementById('alt');
       button.href = target;
-      // Mobil tarayıcılar özel bağlantıyı otomatik açmayı engelleyebilir; düğme yedektir.
+      alt.href = intentTarget;
+      button.addEventListener('click', () => {
+        message.textContent = 'AstCam açılıyor. Açılmazsa aşağıdaki ikinci düğmeye dokun.';
+        window.setTimeout(() => {
+          if (document.visibilityState === 'visible') alt.hidden = false;
+        }, 1200);
+      });
+      // Mobil tarayıcılar özel bağlantıyı otomatik açmayı engelleyebilir; düğmeler yedektir.
       window.location.replace(target);
     })();
   </script>
